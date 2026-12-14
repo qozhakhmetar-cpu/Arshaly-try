@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arshaly Try</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
+  header { background: #1e6f5c; color: #fff; padding: 14px 16px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; font-size: 14px; }
+  .lang { float: right; }
+  .lang button { background: #fff; color: #1e6f5c; border: 0; padding: 6px 10px; border-radius: 6px; font-weight: bold; }
+  main { padding: 12px 16px; max-width: 600px; margin: auto; }
+  h2 { font-size: 18px; }
+  .chips button { margin: 4px; padding: 10px 12px; border: 2px solid #1e6f5c; background: #fff; border-radius: 20px; font-size: 15px; }
+  .chips button.on { background: #1e6f5c; color: #fff; }
+  .card { background: #fff; border-radius: 10px; padding: 12px; margin: 10px 0; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .small { font-size: 13px; color: #666; }
+  .btn { display: block; width: 100%; padding: 12px; margin-top: 8px; background: #1e6f5c; color: #fff; border: 0; border-radius: 8px; font-size: 16px; }
+  .btn2 { background: #fff; color: #1e6f5c; border: 2px solid #1e6f5c; }
+  .note { background: #fff8e1; padding: 10px; border-radius: 8px; font-size: 13px; }
+  .hidden { display: none; }
+  textarea { width: 100%; height: 130px; font-size: 14px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<header>
+  <div class="lang"><button id="langBtn" onclick="switchLang()">ҚАЗ</button></div>
+  <h1>Arshaly Try</h1>
+  <p id="t_sub"></p>
+</header>
+
+<main>
+  <!-- Шаг 1: выбор интересов -->
+  <section id="step1">
+    <h2 id="t_q1"></h2>
+    <div class="chips" id="chips"></div>
+    <button class="btn" onclick="showResults()" id="t_find"></button>
+  </section>
+
+  <!-- Шаг 2: подходящие пробы -->
+  <section id="step2" class="hidden">
+    <h2 id="t_res"></h2>
+    <div id="list"></div>
+    <button class="btn btn2" onclick="goStep(1)" id="t_back"></button>
+  </section>
+
+  <!-- Шаг 3: сообщение родителю -->
+  <section id="step3" class="hidden">
+    <h2 id="t_msgTitle"></h2>
+    <p class="note" id="t_safe"></p>
+    <textarea id="msg"></textarea>
+    <button class="btn" onclick="sendWA()">WhatsApp</button>
+    <button class="btn btn2" onclick="copyMsg()" id="t_copy"></button>
+    <button class="btn btn2" onclick="goStep(2)" id="t_back2"></button>
+  </section>
+
+  <p class="small" id="t_test"></p>
+  <p class="small"><span id="t_count"></span> <b id="count">0</b></p>
+</main>
+
+<script>
+// ===== ТЕКСТЫ НА ДВУХ ЯЗЫКАХ =====
+const T = {
+  ru: {
+    sub: "Попробуй профессию в Аршалы за один день",
+    q1: "Что тебе интересно? Выбери одно или несколько",
+    find: "Показать пробы",
+    res: "Пробы для тебя",
+    back: "Назад",
+    want: "Хочу попробовать",
+    salary: "Зарплата в Аршалы",
+    when: "Когда",
+    msgTitle: "Покажи это родителю",
+    safe: "Проба проходит только с согласием родителя, в группе и без трудового договора. Мы не собираем твой телефон и адрес.",
+    copy: "Скопировать текст",
+    copied: "Скопировано",
+    test: "Данные в демо тестовые: организации и зарплаты условные.",
+    count: "Заявок с этого телефона:",
+    msg: (o) => `Здравствуйте! Я хочу сходить на пробу «${o.title.ru}» (${o.org.ru}), ${o.when.ru}. Это бесплатно, в группе, без трудового договора. Контакт организатора: ${o.contact}. Вы разрешаете?`
+  },
+  kz: {
+    sub: "Аршалыда бір күнде мамандықты байқап көр",
+    q1: "Саған не қызық? Бір немесе бірнешеуін таңда",
+    find: "Сынақтарды көрсету",
+    res: "Саған арналған сынақтар",
+    back: "Артқа",
+    want: "Байқап көргім келеді",
+    salary: "Аршалыдағы жалақы",
+    when: "Қашан",
+    msgTitle: "Мұны ата-анаңа көрсет",
+    safe: "Сынақ тек ата-ананың келісімімен, топпен және еңбек шартынсыз өтеді. Біз телефоныңды және мекенжайыңды жинамаймыз.",
+    copy: "Мәтінді көшіру",
+    copied: "Көшірілді",
+    test: "Демодағы деректер сынақтық: ұйымдар мен жалақылар шартты.",
+    count: "Осы телефоннан өтінімдер:",
+    msg: (o) => `Сәлеметсіз бе! Мен «${o.title.kz}» сынағына барғым келеді (${o.org.kz}), ${o.when.kz}. Бұл тегін, топпен, еңбек шартынсыз. Ұйымдастырушы байланысы: ${o.contact}. Рұқсат бересіз бе?`
+  }
+};
+
+// ===== ИНТЕРЕСЫ =====
+const INTERESTS = [
+  { id: "med",  ru: "Медицина",       kz: "Медицина" },
+  { id: "anim", ru: "Животные",       kz: "Жануарлар" },
+  { id: "tech", ru: "Техника",        kz: "Техника" },
+  { id: "kids", ru: "Работа с детьми", kz: "Балалармен жұмыс" },
+  { id: "agro", ru: "Сельское хозяйство", kz: "Ауыл шаруашылығы" },
+  { id: "soc",  ru: "Помощь людям",   kz: "Адамдарға көмек" }
+];
+
+// ===== ТЕСТОВЫЕ ПРОБЫ (заменить на реальные после разговоров) =====
+const OFFERS = [
+  { title:{ru:"День с ветеринаром", kz:"Ветеринармен бір күн"}, org:{ru:"Ветклиника (тест)", kz:"Ветклиника (тест)"},
+    tags:["anim","med","agro"], salary:"150-250 тыс. ₸", when:{ru:"суббота, 10:00", kz:"сенбі, 10:00"}, contact:"+7 700 000 00 01" },
+  { title:{ru:"Экскурсия в аптеку", kz:"Дәріханаға экскурсия"}, org:{ru:"Аптека (тест)", kz:"Дәрихана (тест)"},
+    tags:["med","soc"], salary:"150-220 тыс. ₸", when:{ru:"суббота, 12:00", kz:"сенбі, 12:00"}, contact:"+7 700 000 00 02" },
+  { title:{ru:"День в автосервисе", kz:"Автосервисте бір күн"}, org:{ru:"Автосервис (тест)", kz:"Автосервис (тест)"},
+    tags:["tech"], salary:"200-350 тыс. ₸", when:{ru:"воскресенье, 11:00", kz:"жексенбі, 11:00"}, contact:"+7 700 000 00 03" },
+  { title:{ru:"Помощник воспитателя", kz:"Тәрбиешінің көмекшісі"}, org:{ru:"Детский сад (тест)", kz:"Балабақша (тест)"},
+    tags:["kids","soc"], salary:"130-200 тыс. ₸", when:{ru:"пятница, 15:00", kz:"жұма, 15:00"}, contact:"+7 700 000 00 04" },
+  { title:{ru:"Экскурсия в тепличное хозяйство", kz:"Жылыжай шаруашылығына экскурсия"}, org:{ru:"Теплицы (тест)", kz:"Жылыжай (тест)"},
+    tags:["agro","tech"], salary:"180-300 тыс. ₸", when:{ru:"суббота, 14:00", kz:"сенбі, 14:00"}, contact:"+7 700 000 00 05" },
+  { title:{ru:"Волонтёрство в молодёжном центре", kz:"Жастар орталығында волонтерлік"}, org:{ru:"Молодёжный центр (тест)", kz:"Жастар орталығы (тест)"},
+    tags:["soc","kids"], salary:"120-200 тыс. ₸", when:{ru:"воскресенье, 15:00", kz:"жексенбі, 15:00"}, contact:"+7 700 000 00 06" }
+];
+
+let lang = "ru";
+let chosen = [];
+let current = null;
+
+// Рисуем кнопки интересов
+function drawChips() {
+  const box = document.getElementById("chips");
+  box.innerHTML = "";
+  INTERESTS.forEach(i => {
+    const b = document.createElement("button");
+    b.textContent = i[lang];
+    if (chosen.includes(i.id)) b.className = "on";
+    b.onclick = () => {
+      chosen = chosen.includes(i.id) ? chosen.filter(x => x !== i.id) : [...chosen, i.id];
+      drawChips();
+    };
+    box.appendChild(b);
+  });
+}
+
+// Собственная логика: сортируем пробы по числу совпадений с интересами
+function showResults() {
+  const scored = OFFERS
+    .map(o => ({ o, score: o.tags.filter(t => chosen.includes(t)).length }))
+    .filter(x => chosen.length === 0 || x.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  scored.forEach(({ o }) => {
+    const d = document.createElement("div");
+    d.className = "card";
+    d.innerHTML = `<h3>${o.title[lang]}</h3>
+      <div>${o.org[lang]}</div>
+      <div class="small">${T[lang].when}: ${o.when[lang]}</div>
+      <div class="small">${T[lang].salary}: ${o.salary}</div>`;
+    const b = document.createElement("button");
+    b.className = "btn";
+    b.textContent = T[lang].want;
+    b.onclick = () => openMsg(o);
+    d.appendChild(b);
+    list.appendChild(d);
+  });
+  goStep(2);
+}
+
+// Реальное действие: готовим сообщение родителю
+function openMsg(o) {
+  current = o;
+  document.getElementById("msg").value = T[lang].msg(o);
+  goStep(3);
+}
+
+function sendWA() {
+  countUp();
+  const text = encodeURIComponent(document.getElementById("msg").value);
+  window.open("https://wa.me/?text=" + text, "_blank");
+}
+
+function copyMsg() {
+  countUp();
+  const m = document.getElementById("msg");
+  m.select();
+  try { navigator.clipboard.writeText(m.value); } catch (e) { document.execCommand("copy"); }
+  document.getElementById("t_copy").textContent = T[lang].copied;
+}
+
+// Метрика: анонимный счётчик заявок, хранится только на телефоне
+function countUp() {
+  let n = 0;
+  try { n = Number(localStorage.getItem("arshaly_count") || 0) + 1; localStorage.setItem("arshaly_count", n); } catch (e) {}
+  document.getElementById("count").textContent = n;
+}
+
+function goStep(n) {
+  [1, 2, 3].forEach(i => document.getElementById("step" + i).classList.toggle("hidden", i !== n));
+  window.scrollTo(0, 0);
+}
+
+function switchLang() {
+  lang = lang === "ru" ? "kz" : "ru";
+  document.documentElement.lang = lang === "ru" ? "ru" : "kk";
+  document.getElementById("langBtn").textContent = lang === "ru" ? "ҚАЗ" : "РУС";
+  drawTexts();
+  drawChips();
+  if (!document.getElementById("step2").classList.contains("hidden")) showResults();
+  if (!document.getElementById("step3").classList.contains("hidden") && current) openMsg(current);
+}
+
+function drawTexts() {
+  const t = T[lang];
+  ["sub","q1","find","res","back","msgTitle","safe","copy","test","count"].forEach(k => {
+    const el = document.getElementById("t_" + k);
+    if (el) el.textContent = t[k];
+  });
+  document.getElementById("t_back2").textContent = t.back;
+}
+
+try { document.getElementById("count").textContent = localStorage.getItem("arshaly_count") || 0; } catch (e) {}
+drawTexts();
+drawChips();
+</script>
+</body>
+</html>
