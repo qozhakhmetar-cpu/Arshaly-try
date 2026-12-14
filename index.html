@@ -4,26 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arshaly Try</title>
-<style>
-  body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
-  header { background: #1e6f5c; color: #fff; padding: 14px 16px; }
-  header h1 { margin: 0; font-size: 22px; }
-  header p { margin: 4px 0 0; font-size: 14px; }
-  .lang { float: right; }
-  .lang button { background: #fff; color: #1e6f5c; border: 0; padding: 6px 10px; border-radius: 6px; font-weight: bold; }
-  main { padding: 12px 16px; max-width: 600px; margin: auto; }
-  h2 { font-size: 18px; }
-  .chips button { margin: 4px; padding: 10px 12px; border: 2px solid #1e6f5c; background: #fff; border-radius: 20px; font-size: 15px; }
-  .chips button.on { background: #1e6f5c; color: #fff; }
-  .card { background: #fff; border-radius: 10px; padding: 12px; margin: 10px 0; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
-  .card h3 { margin: 0 0 6px; font-size: 17px; }
-  .small { font-size: 13px; color: #666; }
-  .btn { display: block; width: 100%; padding: 12px; margin-top: 8px; background: #1e6f5c; color: #fff; border: 0; border-radius: 8px; font-size: 16px; }
-  .btn2 { background: #fff; color: #1e6f5c; border: 2px solid #1e6f5c; }
-  .note { background: #fff8e1; padding: 10px; border-radius: 8px; font-size: 13px; }
-  .hidden { display: none; }
-  textarea { width: 100%; height: 130px; font-size: 14px; box-sizing: border-box; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
@@ -65,7 +46,7 @@
 // ===== ТЕКСТЫ НА ДВУХ ЯЗЫКАХ =====
 const T = {
   ru: {
-    sub: "Попробуй профессию в Аршалы за один день",
+    sub: "Попробуй профессию в Аршалы за один день. Только в выходные или после уроков, с согласием родителя - даже если тебе нет 18",
     q1: "Что тебе интересно? Выбери одно или несколько",
     find: "Показать пробы",
     res: "Пробы для тебя",
@@ -82,7 +63,7 @@ const T = {
     msg: (o) => `Здравствуйте! Я хочу сходить на пробу «${o.title.ru}» (${o.org.ru}), ${o.when.ru}. Это бесплатно, в группе, без трудового договора. Контакт организатора: ${o.contact}. Вы разрешаете?`
   },
   kz: {
-    sub: "Аршалыда бір күнде мамандықты байқап көр",
+    sub: "Аршалыда бір күнде мамандықты байқап көр. Тек демалыс күндері немесе сабақтан кейін, ата-ананың келісімімен - 18-ге толмасаң да болады",
     q1: "Саған не қызық? Бір немесе бірнешеуін таңда",
     find: "Сынақтарды көрсету",
     res: "Саған арналған сынақтар",
